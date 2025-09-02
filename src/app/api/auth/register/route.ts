@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import connectDB from '@/lib/mongodb';
 import User from '@/models/User';
 import { verifyToken, extractTokenFromHeader, canCreateUser } from '@/lib/auth';
+import { sendEmail, generatePasswordResetEmail } from '@/lib/email';
 import { AuthResponse } from '@/types';
 
 export async function POST(request: NextRequest) {
@@ -27,12 +28,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { username, email, password, role } = await request.json();
+    const { email, companyName, role } = await request.json();
 
     // Validate input
-    if (!username || !email || !password || !role) {
+    if (!email || !companyName || !role) {
       return NextResponse.json<AuthResponse>(
-        { success: false, message: 'All fields are required' },
+        { success: false, message: 'E-Mail, Firmenname und Rolle sind erforderlich' },
         { status: 400 }
       );
     }
@@ -46,34 +47,48 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if user already exists
-    const existingUser = await User.findOne({
-      $or: [{ username }, { email }]
-    });
+    const existingUser = await User.findOne({ email });
 
     if (existingUser) {
       return NextResponse.json<AuthResponse>(
-        { success: false, message: 'User with this username or email already exists' },
+        { success: false, message: 'Benutzer mit dieser E-Mail-Adresse existiert bereits' },
         { status: 409 }
       );
     }
 
-    // Create new user
+    // Create new user without password (will be set via email link)
+    // Don't include username field at all to avoid null duplicate key issues
     const newUser = new User({
-      username,
       email,
-      password,
-      role
+      companyName,
+      role,
+      isActive: false // User must set password to activate account
     });
 
+    // Generate password reset token
+    const resetToken = newUser.generatePasswordResetToken();
     await newUser.save();
 
-    // Return success response (without password)
+    // Send password setup email
+    const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
+    const emailOptions = generatePasswordResetEmail(email, companyName, resetToken, baseUrl);
+
+    const emailSent = await sendEmail(emailOptions);
+
+    if (!emailSent) {
+      // If email fails, we should still create the user but warn the admin
+      console.error('Failed to send password setup email to:', email);
+    }
+
+    // Return success response
     return NextResponse.json<AuthResponse>({
       success: true,
-      message: 'User created successfully',
+      message: emailSent
+        ? 'Benutzer erfolgreich erstellt. Eine E-Mail mit Anweisungen zum Festlegen des Passworts wurde gesendet.'
+        : 'Benutzer erstellt, aber E-Mail konnte nicht gesendet werden. Bitte kontaktieren Sie den Benutzer manuell.',
       user: {
         _id: newUser._id.toString(),
-        username: newUser.username,
+        username: newUser.username || '',
         email: newUser.email,
         role: newUser.role,
         createdAt: newUser.createdAt
@@ -82,6 +97,13 @@ export async function POST(request: NextRequest) {
 
   } catch (error: unknown) {
     console.error('Registration error:', error);
+
+    // Log more details about the error
+    if (error instanceof Error) {
+      console.error('Error name:', error.name);
+      console.error('Error message:', error.message);
+      console.error('Error stack:', error.stack);
+    }
 
     // Handle validation errors
     if (error && typeof error === 'object' && 'name' in error && error.name === 'ValidationError') {
@@ -93,8 +115,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Return more specific error message
+    const errorMessage = error instanceof Error ? error.message : 'Internal server error';
     return NextResponse.json<AuthResponse>(
-      { success: false, message: 'Internal server error' },
+      { success: false, message: `Fehler beim Erstellen des Benutzers: ${errorMessage}` },
       { status: 500 }
     );
   }

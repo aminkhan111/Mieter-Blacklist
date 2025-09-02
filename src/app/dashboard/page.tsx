@@ -73,7 +73,7 @@ export default function DashboardPage() {
                 </div>
                 <div>
                   <h1 className="text-lg sm:text-xl font-bold text-white">
-                    <span className="hidden sm:inline">Schlechte Kunden Datenbank</span>
+                    <span className="hidden sm:inline">Mieter-Blacklist</span>
                     <span className="sm:hidden">Kunden DB</span>
                   </h1>
                   <p className="text-xs text-indigo-100 hidden sm:block">
@@ -219,6 +219,26 @@ export default function DashboardPage() {
                         <div className="ml-4">
                           <h3 className="text-lg font-medium text-gray-900">Shareable Links</h3>
                           <p className="text-sm text-gray-500">Create external access links</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+
+                <Link href="/admin/customers">
+                  <div className="bg-white overflow-hidden shadow rounded-lg hover:shadow-md transition-shadow cursor-pointer">
+                    <div className="p-6">
+                      <div className="flex items-center">
+                        <div className="flex-shrink-0">
+                          <div className="w-8 h-8 bg-orange-500 rounded-md flex items-center justify-center">
+                            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                          </div>
+                        </div>
+                        <div className="ml-4">
+                          <h3 className="text-lg font-medium text-gray-900">Kunden genehmigen</h3>
+                          <p className="text-sm text-gray-500">Ausstehende Kundengenehmigungen verwalten</p>
                         </div>
                       </div>
                     </div>

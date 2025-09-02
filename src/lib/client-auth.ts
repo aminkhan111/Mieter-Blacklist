@@ -28,13 +28,13 @@ export const tokenManager = {
 
 // API client functions
 export const authAPI = {
-  login: async (username: string, password: string): Promise<AuthResponse> => {
+  login: async (email: string, password: string): Promise<AuthResponse> => {
     const response = await fetch('/api/auth/login', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ email, password }),
     });
 
     const data = await response.json();
@@ -47,21 +47,33 @@ export const authAPI = {
   },
 
   register: async (userData: {
-    username: string;
     email: string;
-    password: string;
+    companyName: string;
     role: string;
   }): Promise<AuthResponse> => {
-    const response = await fetch('/api/auth/register', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...tokenManager.getAuthHeaders(),
-      },
-      body: JSON.stringify(userData),
-    });
+    try {
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...tokenManager.getAuthHeaders(),
+        },
+        body: JSON.stringify(userData),
+      });
 
-    return response.json();
+      if (!response.ok) {
+        const errorData = await response.json();
+        return errorData;
+      }
+
+      return response.json();
+    } catch (error) {
+      console.error('Registration request failed:', error);
+      return {
+        success: false,
+        message: 'Netzwerkfehler beim Erstellen des Benutzers'
+      };
+    }
   },
 
   getMe: async (): Promise<AuthResponse> => {
@@ -117,6 +129,41 @@ export const customerAPI = {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ customerId }),
+    });
+
+    return response.json();
+  },
+
+  getPending: async (params: {
+    page?: number;
+    limit?: number;
+    status?: string;
+  }): Promise<ApiResponse> => {
+    const searchParams = new URLSearchParams();
+
+    if (params.page) searchParams.append('page', params.page.toString());
+    if (params.limit) searchParams.append('limit', params.limit.toString());
+    if (params.status) searchParams.append('status', params.status);
+
+    const response = await fetch(`/api/customers/pending?${searchParams}`, {
+      headers: tokenManager.getAuthHeaders(),
+    });
+
+    return response.json();
+  },
+
+  approve: async (customerId: string, action: 'approve' | 'reject', rejectionReason?: string): Promise<ApiResponse> => {
+    const response = await fetch('/api/customers/approve', {
+      method: 'POST',
+      headers: {
+        ...tokenManager.getAuthHeaders(),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        customerId,
+        action,
+        rejectionReason,
+      }),
     });
 
     return response.json();

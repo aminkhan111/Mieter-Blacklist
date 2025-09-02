@@ -131,7 +131,8 @@ export default function AddCustomerPage() {
       const response = await customerAPI.add(formDataToSend);
       
       if (response.success) {
-        setSuccess('Kunde erfolgreich hinzugefügt! Weiterleitung zum Dashboard...');
+        // Use the message from the API response which varies based on user role
+        setSuccess(response.message + ' Weiterleitung zum Dashboard...');
 
         // Reset form
         setFormData({
@@ -305,7 +306,7 @@ export default function AddCustomerPage() {
                 </div>
                 <div>
                   <h1 className="text-lg sm:text-xl font-bold text-white">
-                    <span className="hidden sm:inline">Schlechte Kunden Datenbank</span>
+                    <span className="hidden sm:inline">Mieter-Blacklist</span>
                     <span className="sm:hidden">Kunden DB</span>
                   </h1>
                   <p className="text-xs text-indigo-100 hidden sm:block">

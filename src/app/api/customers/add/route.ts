@@ -112,6 +112,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Determine approval status based on user role
+    const isCompanyUser = decoded.role === 'company';
+    const approvalStatus = isCompanyUser ? 'pending' : 'approved';
+    const approvedBy = isCompanyUser ? undefined : decoded.userId;
+    const approvedAt = isCompanyUser ? undefined : new Date();
+
     // Create customer record
     const newCustomer = new Customer({
       fullName,
@@ -121,14 +127,22 @@ export async function POST(request: NextRequest) {
       photoUrls: photoUrls, // Store all photo URLs
       credibility: 'Bad',
       notes,
-      createdBy: decoded.userId
+      createdBy: decoded.userId,
+      approvalStatus,
+      approvedBy,
+      approvedAt
     });
 
     await newCustomer.save();
 
+    // Customize success message based on approval status
+    const successMessage = isCompanyUser
+      ? 'Customer submitted successfully and is pending admin approval'
+      : 'Customer added and approved successfully';
+
     return NextResponse.json<ApiResponse>({
       success: true,
-      message: 'Customer added successfully',
+      message: successMessage,
       data: {
         _id: newCustomer._id.toString(),
         fullName: newCustomer.fullName,
@@ -138,7 +152,10 @@ export async function POST(request: NextRequest) {
         photoUrls: newCustomer.photoUrls || [], // Include photoUrls in response
         credibility: newCustomer.credibility,
         notes: newCustomer.notes,
-        createdAt: newCustomer.createdAt
+        createdAt: newCustomer.createdAt,
+        approvalStatus: newCustomer.approvalStatus,
+        approvedBy: newCustomer.approvedBy?.toString(),
+        approvedAt: newCustomer.approvedAt
       }
     });
 

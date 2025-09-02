@@ -1,8 +1,10 @@
 export interface User {
   _id: string;
-  username: string;
+  username?: string; // Make username optional
   email: string;
   role: 'superadmin' | 'admin' | 'company';
+  companyName?: string; // Add company name
+  isActive?: boolean; // Add active status
   createdAt: Date;
 }
 
@@ -17,6 +19,11 @@ export interface Customer {
   notes: string;
   createdBy: string;
   createdAt: Date;
+  // Approval system fields
+  approvalStatus: 'pending' | 'approved' | 'rejected';
+  approvedBy?: string;
+  approvedAt?: Date;
+  rejectionReason?: string;
 }
 
 export interface AuthResponse {

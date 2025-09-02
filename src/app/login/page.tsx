@@ -6,7 +6,7 @@ import { authAPI } from '@/lib/client-auth';
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({
-    username: '',
+    email: '',
     password: ''
   });
   const [loading, setLoading] = useState(false);
@@ -19,7 +19,7 @@ export default function LoginPage() {
     setError('');
 
     try {
-      const response = await authAPI.login(formData.username, formData.password);
+      const response = await authAPI.login(formData.email, formData.password);
       
       if (response.success) {
         // Cookie is now set server-side, redirect immediately
@@ -46,7 +46,7 @@ export default function LoginPage() {
       <div className="max-w-md w-full space-y-8">
         <div>
           <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Schlechte Kunden Datenbank
+            Mieter-Blacklist
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
             Melden Sie sich in Ihrem Konto an
@@ -55,17 +55,17 @@ export default function LoginPage() {
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="rounded-md shadow-sm -space-y-px">
             <div>
-              <label htmlFor="username" className="sr-only">
-                Benutzername oder E-Mail
+              <label htmlFor="email" className="sr-only">
+                E-Mail-Adresse
               </label>
               <input
-                id="username"
-                name="username"
-                type="text"
+                id="email"
+                name="email"
+                type="email"
                 required
                 className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                placeholder="Benutzername oder E-Mail"
-                value={formData.username}
+                placeholder="E-Mail-Adresse"
+                value={formData.email}
                 onChange={handleChange}
               />
             </div>

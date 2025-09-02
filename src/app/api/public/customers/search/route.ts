@@ -56,11 +56,14 @@ export async function GET(request: NextRequest) {
     shareableLink.recordAccess().catch(console.error);
 
     // Build search query
-    const searchQuery: Record<string, unknown> = {};
+    const searchQuery: Record<string, unknown> = {
+      // Public searches should only show approved customers
+      approvalStatus: 'approved'
+    };
 
     if (query && query.trim()) {
       const searchTerm = query.trim();
-      
+
       switch (searchType) {
         case 'name':
           searchQuery.fullName = { $regex: searchTerm, $options: 'i' };

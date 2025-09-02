@@ -26,24 +26,30 @@ export async function POST(request: NextRequest) {
   try {
     await connectDB();
 
-    const { username, password } = await request.json();
+    const { email, password } = await request.json();
 
     // Validate input
-    if (!username || !password) {
+    if (!email || !password) {
       return NextResponse.json<AuthResponse>(
-        { success: false, message: 'Benutzername und Passwort sind erforderlich' },
+        { success: false, message: 'E-Mail und Passwort sind erforderlich' },
         { status: 400, headers: corsHeaders }
       );
     }
 
-    // Find user by username or email
-    const user = await User.findOne({
-      $or: [{ username }, { email: username }]
-    });
+    // Find user by email only
+    const user = await User.findOne({ email });
 
     if (!user) {
       return NextResponse.json<AuthResponse>(
         { success: false, message: 'Ungültige Anmeldedaten' },
+        { status: 401, headers: corsHeaders }
+      );
+    }
+
+    // Check if account is active (skip check for superadmin)
+    if (!user.isActive && user.role !== 'superadmin') {
+      return NextResponse.json<AuthResponse>(
+        { success: false, message: 'Konto ist nicht aktiviert. Bitte überprüfen Sie Ihre E-Mails für Aktivierungsanweisungen.' },
         { status: 401, headers: corsHeaders }
       );
     }

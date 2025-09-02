@@ -1,4 +1,4 @@
-# 🇩🇪 Schlechte Kunden Datenbank System
+# 🇩🇪 Mieter-Blacklist System
 
 Eine umfassende Next.js 15 Anwendung zur Verwaltung von schlechten Kundendatensätzen mit rollenbasierter Authentifizierung und Cloudinary Bildspeicherung.
 
@@ -8,10 +8,12 @@ Eine umfassende Next.js 15 Anwendung zur Verwaltung von schlechten Kundendatens�
 
 ### 🔐 Authentifizierung & Benutzerrollen
 - **JWT-Authentifizierung** mit bcrypt Passwort-Hashing
+- **E-Mail-basierte Benutzerregistrierung** mit automatischen Passwort-Setup-Links
 - **Rollenbasierte Zugriffskontrolle**:
   - **Super Administrator**: Kann Administrator-Konten erstellen/löschen, alle Daten einsehen
   - **Administrator**: Kann Unternehmensbenutzer erstellen, Kunden hinzufügen/suchen
   - **Unternehmen**: Kann Kunden hinzufügen/suchen, keine Benutzerverwaltung
+- **Anmeldung nur mit E-Mail und Passwort** (kein Benutzername erforderlich)
 
 ### 👥 Kundenverwaltung
 - Schlechte Kundendatensätze mit Foto-Upload hinzufügen
@@ -68,6 +70,13 @@ JWT_EXPIRES_IN=7d
 CLOUDINARY_CLOUD_NAME=your-cloudinary-cloud-name
 CLOUDINARY_API_KEY=your-cloudinary-api-key
 CLOUDINARY_API_SECRET=your-cloudinary-api-secret
+
+# Email Configuration (for user account setup)
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USER=your-email@gmail.com
+EMAIL_PASS=your-app-password
+EMAIL_FROM=your-email@gmail.com
 
 # Next.js Configuration
 NEXTAUTH_URL=http://localhost:3000

@@ -248,7 +248,7 @@ export default function SearchPage() {
                 </div>
                 <div>
                   <h1 className="text-lg sm:text-xl font-bold text-white">
-                    <span className="hidden sm:inline">Schlechte Kunden Datenbank</span>
+                    <span className="hidden sm:inline">Mieter-Blacklist</span>
                     <span className="sm:hidden">Kunden DB</span>
                   </h1>
                   <p className="text-xs text-indigo-100 hidden sm:block">

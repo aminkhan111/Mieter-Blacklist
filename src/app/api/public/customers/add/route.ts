@@ -139,6 +139,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Create customer record (use the link creator as the createdBy)
+    // Public submissions always require approval regardless of link creator role
     const newCustomer = new Customer({
       fullName,
       mobileNumber,
@@ -147,7 +148,8 @@ export async function POST(request: NextRequest) {
       photoUrls: photoUrls, // Store all photo URLs
       credibility: 'Bad',
       notes: `${notes}\n\n[Added via shareable link: ${shareableLink.name}]`,
-      createdBy: shareableLink.createdBy // Use the link creator as the owner
+      createdBy: shareableLink.createdBy, // Use the link creator as the owner
+      approvalStatus: 'pending' // Public submissions always require approval
     });
 
     await newCustomer.save();
@@ -157,7 +159,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json<ApiResponse>({
       success: true,
-      message: 'Customer added successfully',
+      message: 'Customer submitted successfully and is pending admin approval',
       data: {
         _id: newCustomer._id.toString(),
         fullName: newCustomer.fullName,
@@ -167,7 +169,8 @@ export async function POST(request: NextRequest) {
         photoUrls: newCustomer.photoUrls || [],
         credibility: newCustomer.credibility,
         notes: newCustomer.notes,
-        createdAt: newCustomer.createdAt
+        createdAt: newCustomer.createdAt,
+        approvalStatus: newCustomer.approvalStatus
       }
     });
 

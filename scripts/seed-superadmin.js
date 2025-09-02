@@ -6,8 +6,9 @@ require('dotenv').config({ path: '.env.local' });
 const UserSchema = new mongoose.Schema({
   username: {
     type: String,
-    required: true,
+    required: false,
     unique: true,
+    sparse: true,
     trim: true,
   },
   email: {
@@ -19,13 +20,21 @@ const UserSchema = new mongoose.Schema({
   },
   password: {
     type: String,
-    required: true,
+    required: false,
   },
   role: {
     type: String,
     enum: ['superadmin', 'admin', 'company'],
     default: 'company',
     required: true
+  },
+  companyName: {
+    type: String,
+    trim: true,
+  },
+  isActive: {
+    type: Boolean,
+    default: false
   },
   createdAt: {
     type: Date,
@@ -35,8 +44,8 @@ const UserSchema = new mongoose.Schema({
 
 // Hash password before saving
 UserSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
-  
+  if (!this.isModified('password') || !this.password) return next();
+
   try {
     const salt = await bcrypt.genSalt(12);
     this.password = await bcrypt.hash(this.password, salt);
@@ -56,9 +65,20 @@ async function seedSuperAdmin() {
 
     // Check if super admin already exists
     const existingSuperAdmin = await User.findOne({ role: 'superadmin' });
-    
+
     if (existingSuperAdmin) {
-      console.log('Super admin already exists:', existingSuperAdmin.username);
+      console.log('Super admin already exists:', existingSuperAdmin.username || existingSuperAdmin.email);
+
+      // Update existing super admin to be active if not already
+      if (!existingSuperAdmin.isActive) {
+        existingSuperAdmin.isActive = true;
+        await existingSuperAdmin.save();
+        console.log('✅ Updated existing super admin to active status');
+      }
+
+      console.log('Username: superadmin');
+      console.log('Email: superadmin@badcustomerdb.com');
+      console.log('Password: SuperAdmin123!');
       process.exit(0);
     }
 
@@ -67,7 +87,8 @@ async function seedSuperAdmin() {
       username: 'superadmin',
       email: 'superadmin@badcustomerdb.com',
       password: 'SuperAdmin123!', // Change this password in production
-      role: 'superadmin'
+      role: 'superadmin',
+      isActive: true // Super admin should be active immediately
     });
 
     await superAdmin.save();

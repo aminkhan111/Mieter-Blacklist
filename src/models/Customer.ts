@@ -10,6 +10,11 @@ export interface ICustomer extends Document {
   notes: string;
   createdBy: mongoose.Types.ObjectId;
   createdAt: Date;
+  // Approval system fields
+  approvalStatus: 'pending' | 'approved' | 'rejected';
+  approvedBy?: mongoose.Types.ObjectId;
+  approvedAt?: Date;
+  rejectionReason?: string;
 }
 
 const CustomerSchema = new Schema<ICustomer>({
@@ -69,6 +74,28 @@ const CustomerSchema = new Schema<ICustomer>({
   createdAt: {
     type: Date,
     default: Date.now
+  },
+  // Approval system fields
+  approvalStatus: {
+    type: String,
+    enum: ['pending', 'approved', 'rejected'],
+    default: 'pending',
+    required: true
+  },
+  approvedBy: {
+    type: Schema.Types.ObjectId,
+    ref: 'User',
+    required: false
+  },
+  approvedAt: {
+    type: Date,
+    required: false
+  },
+  rejectionReason: {
+    type: String,
+    trim: true,
+    maxlength: [500, 'Rejection reason cannot exceed 500 characters'],
+    required: false
   }
 });
 
@@ -78,6 +105,9 @@ CustomerSchema.index({ mobileNumber: 1 });
 CustomerSchema.index({ idNumber: 1 });
 CustomerSchema.index({ createdBy: 1 });
 CustomerSchema.index({ createdAt: -1 });
+CustomerSchema.index({ approvalStatus: 1 });
+CustomerSchema.index({ approvedBy: 1 });
+CustomerSchema.index({ approvedAt: -1 });
 
 // Compound index for search optimization
 CustomerSchema.index({ 

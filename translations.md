@@ -2,7 +2,7 @@
 
 ## Application Title
 - **English**: Bad Customer Database
-- **German**: Schlechte Kunden Datenbank
+- **German**: Mieter-Blacklist
 
 ## Navigation & Headers
 - **English**: Customer Management System
